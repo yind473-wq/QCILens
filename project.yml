@@ -1,0 +1,28 @@
+name: QCILens
+options:
+  bundleIdPrefix: org.qcilens
+  deploymentTarget:
+    iOS: '16.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    CLANG_ENABLE_OBJC_ARC: YES
+    MARKETING_VERSION: 0.2.0
+    CURRENT_PROJECT_VERSION: 2
+targets:
+  QCILens:
+    type: application
+    platform: iOS
+    sources:
+      - iOS
+      - Sources/QCICore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.qcilens.app
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: QCI Lens
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_OBJC_BRIDGING_HEADER: iOS/Bridging-Header.h
+        TARGETED_DEVICE_FAMILY: '1,2'
+    scheme:
+      testTargets: []
