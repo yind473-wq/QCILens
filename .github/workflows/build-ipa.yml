@@ -3,18 +3,28 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - 'iOS/**'
+      - 'Sources/**'
+      - 'Tests/**'
+      - 'Package.swift'
+      - 'project.yml'
+      - '.github/workflows/build-ipa.yml'
+      - '.github/workflows/ci.yml'
 permissions:
   contents: read
+concurrency:
+  group: ipa-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Test parser
-        run: swift test
       - name: Generate Xcode project
         run: |
+          xcodebuild -version
           brew install xcodegen
           xcodegen generate
       - name: Build for physical iPhone
@@ -34,8 +44,11 @@ jobs:
           mkdir -p output
           (cd "$RUNNER_TEMP/qcilens-package" && zip -qry "$GITHUB_WORKSPACE/output/QCILens-unsigned.ipa" Payload)
           unzip -t output/QCILens-unsigned.ipa
+          (cd output && shasum -a 256 QCILens-unsigned.ipa > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: QCILens-unsigned-IPA
-          path: output/QCILens-unsigned.ipa
+          path: |
+            output/QCILens-unsigned.ipa
+            output/SHA256SUMS.txt
           if-no-files-found: error
