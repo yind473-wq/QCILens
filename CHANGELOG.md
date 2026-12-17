@@ -10,3 +10,7 @@
 - Eight parser test cases in source; GitHub Actions for tests and unsigned device IPA builds.
 
 Pending: first successful cloud build, verified IPA artifact, signing, physical-device smoke test, compatibility results.
+
+## Android 0.1.0 — experimental preview (unreleased)
+
+Independent Android module, explicit QCI/5QI field parser, network transport/radio display, manual import, optional read-only root diagnostics, local history, and Linux debug APK workflow. Build and physical-device validation pending.

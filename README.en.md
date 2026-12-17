@@ -35,3 +35,7 @@ See [privacy](PRIVACY.md), [device validation](docs/device-validation.md), [cont
 ## Credits and license
 
 The private interface signature is documented in [DevelopCubeLab/CellularInfo](https://github.com/DevelopCubeLab/CellularInfo) (GPL-3.0). QCI Lens is an independent implementation of the focused observer and parser, developed with AI assistance. GPL-3.0-only; see LICENSE.
+
+## Android experimental preview
+
+Independent [Android module](android/README.md) with network-type display, manual import and optional user-authorized read-only root diagnostics. No guaranteed live default-bearer QCI/5QI. [Linux APK build](https://github.com/yind473-wq/QCILens/actions/workflows/build-apk.yml); first build and device validation pending.

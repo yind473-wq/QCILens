@@ -31,3 +31,7 @@ GitHub Actions 的 Build unsigned iPhone IPA 工作流在 main 推送时触发�
 ## 发布记录
 
 见 [CHANGELOG.md](CHANGELOG.md)。首个预览版的发布说明草稿见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)。
+
+## Android 实验性预览
+
+新增独立 [Android 模块](android/README.md)（Android 8+）。普通权限显示网络制式；手动导入和用户主动授权的 Root 只读诊断可解析显式 QCI/5QI 字段，结果可能是历史或候选值，不保证读到实时默认承载。无自动联网或权限绕过。[APK 构建](https://github.com/yind473-wq/QCILens/actions/workflows/build-apk.yml) 独立运行于 Linux，当前等待首次构建及真机验证。
