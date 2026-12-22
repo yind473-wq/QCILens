@@ -18,7 +18,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-latest
+    # Avoid the ARM64 hosted runner queue. Xcode still targets physical iPhones.
+    runs-on: macos-26-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
