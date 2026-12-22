@@ -170,7 +170,11 @@ struct ContentView: View {
         let snapshot = QoSParser.parse(input)
         guard !snapshot.observedClasses.isEmpty else {
             lastAutoRecord = nil
-            message = "没有可解析的 QoS 类别。请确认蜂窝数据已开启；系统也可能拒绝权限或改变数据格式。"
+            if input.localizedCaseInsensitiveContains("qci") {
+                message = "数据中有 QCI 字段，但未能识别有效的上行或下行数值。请核对下方原始数据。"
+            } else {
+                message = "本次数据中没有 QCI 字段。请确认蜂窝数据已开启。"
+            }
             return
         }
         let reading = Reading(time: Date(), origin: origin, snapshot: snapshot)

@@ -8,7 +8,7 @@ settings:
     SWIFT_VERSION: '5.0'
     CLANG_ENABLE_OBJC_ARC: YES
     MARKETING_VERSION: 0.2.0
-    CURRENT_PROJECT_VERSION: 2
+    CURRENT_PROJECT_VERSION: 3
 targets:
   QCILens:
     type: application
