@@ -46,4 +46,48 @@ final class QoSParserTests: XCTestCase {
         XCTAssertEqual(snapshot.flows.map(\.txIPFamily), [4, 41])
         XCTAssertEqual(snapshot.flows.map(\.rxIPFamily), [4, 41])
     }
+    func testPartialDeviceDescriptionWithUplinkOnly() {
+        let raw = #"""
+        <CTDataConnectionStatus 0x100, interfaceName=pdp_ip0, qosFlows=[(
+            "<CTCellularQoSFlow 0x101, flowId=42, bearerId=7, is5G=true,
+            txQos=<CTQoS 0x102, qci=9, filters=(\n    \"<CTIPFilter 0x103,
+            id=271, precedence=255, ipProtocol=0,
+        """#
+        for key in ["txQos", "txQoS"] {
+            let result = QoSParser.parse(raw.replacingOccurrences(of: "txQos", with: key))
+            XCTAssertEqual(result.observedClasses, [9], key)
+            XCTAssertEqual(result.flows.first?.txQCI, 9, key)
+            XCTAssertNil(result.flows.first?.rxQCI, key)
+            XCTAssertEqual(result.flows.first?.is5G, true, key)
+            XCTAssertEqual(result.flows.first?.flowID, 42, key)
+        }
+    }
+
+    func testMixedDirectionCasingAndOrder() {
+        let raw = """
+        <CTCellularQoSFlow flowId=1, rxQos = <CTQoS qci=8>, txQoS=<CTQoS qci=9>>,
+        <CTCellularQoSFlow flowId=2, txQos=<CTQoS ipFamilyProtocol=4>, rxQoS=<CTQoS qci=6>>,
+        <CTCellularQosFlow flowId=3, rxQos=<CTQoS qci=7>>
+        """
+        let flows = QoSParser.parse(raw).flows
+        XCTAssertEqual(flows.map(\.flowID), [1, 2, 3])
+        XCTAssertEqual(flows.map(\.txQCI), [9, nil, nil])
+        XCTAssertEqual(flows.map(\.rxQCI), [8, 6, 7])
+        XCTAssertEqual(flows.map(\.txIPFamily), [nil, 4, nil])
+        XCTAssertEqual(flows.map(\.rxIPFamily), [nil, nil, nil])
+    }
+
+    func testEscapedFieldsAndMissingDirection() {
+        let raw = #"<CTDataConnectionStatus interfaceName=pdp_IP0, qosFlows=[("<CTCellularQoSFlow flowId=1,\nrxQos=<CTQoS\r\n\tqci=9>>")]>"#
+        let snapshot = QoSParser.parse(raw)
+        XCTAssertEqual(snapshot.interfaceName, "pdp_IP0")
+        XCTAssertEqual(snapshot.observedClasses, [9])
+        XCTAssertNil(snapshot.flows.first?.txQCI)
+        XCTAssertEqual(snapshot.flows.first?.rxQCI, 9)
+    }
+
+    func testUnrelatedQCIOutsideDirection() {
+        let raw = "<CTCellularQoSFlow flowId=3, txQos=<CTQoS filters=()>, qci=8>"
+        XCTAssertTrue(QoSParser.parse(raw).observedClasses.isEmpty)
+    }
 }
